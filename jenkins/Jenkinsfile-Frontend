@@ -148,13 +148,19 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 dir('Application-Code/frontend') {
-                    withSonarQubeEnv("${SONARQUBE_ENV}") {
-                        sh '''
-                            sonar-scanner \
-                              -Dsonar.projectKey=frontend \
-                              -Dsonar.projectName=three-tier-frontend \
-                              -Dsonar.sources=.
-                        '''
+                    script {
+                        def scannerHome = tool 'SonarScanner'
+                        withSonarQubeEnv("${SONARQUBE_ENV}") {
+                            withCredentials([string(credentialsId: 'sonarqube-frontend-token', variable: 'SONAR_TOKEN')]) {
+                                sh """
+                                    ${scannerHome}/bin/sonar-scanner \
+                                      -Dsonar.projectKey=three-tier-frontend \
+                                      -Dsonar.projectName=three-tier-frontend \
+                                      -Dsonar.sources=. \
+                                      -Dsonar.token="$SONAR_TOKEN"
+                                """
+                            }
+                        }
                     }
                 }
             }

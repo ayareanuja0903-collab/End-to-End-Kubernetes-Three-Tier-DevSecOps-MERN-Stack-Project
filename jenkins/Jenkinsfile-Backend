@@ -4,7 +4,6 @@ pipeline {
 
     tools {
         nodejs 'node18'
-        sonarQube 'sonar-scanner'
     }
 
     environment {
@@ -90,30 +89,25 @@ pipeline {
 
 
         stage('SonarQube Analysis') {
-
             steps {
-
                 dir('Application-Code/backend') {
-
-                    withSonarQubeEnv("${SONARQUBE_ENV}") {
-
-                        sh """
-
-                        sonar-scanner \
-                        -Dsonar.projectKey=backend \
-                        -Dsonar.projectName=backend \
-                        -Dsonar.sources=.
-
-                        """
-
+                    script {
+                        def scannerHome = tool 'SonarScanner'
+                        withSonarQubeEnv("${SONARQUBE_ENV}") {
+                            withCredentials([string(credentialsId: 'sonarqube-backend-token', variable: 'SONAR_TOKEN')]) {
+                                sh """
+                                    ${scannerHome}/bin/sonar-scanner \
+                                      -Dsonar.projectKey=three-tier-backend \
+                                      -Dsonar.projectName=three-tier-backend \
+                                      -Dsonar.sources=. \
+                                      -Dsonar.token="$SONAR_TOKEN"
+                                """
+                            }
+                        }
                     }
-
                 }
-
             }
-
         }
-
 
         stage('Quality Gate') {
 
