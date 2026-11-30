@@ -15,8 +15,8 @@ pipeline {
         ECR_REPOSITORY = 'three-tier-dev-frontend'
 
         GITHUB_CREDS   = 'github-crede'
-        AWS_CREDS      = 'AWS-crede'
-        SONARQUBE_ENV  = 'SonarQube'
+        AWS_CREDS      = '8fa9638d-9c50-4007-a21c-a9280d9da917'
+        SONARQUBE_ENV  = 'sonarqube-frontend-token'
     
 
         IMAGE_TAG      = "${BUILD_NUMBER}"
